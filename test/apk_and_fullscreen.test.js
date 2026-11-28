@@ -72,24 +72,25 @@ async function runTests() {
         }
 
         for (const appType of ['cliente', 'oficina']) {
-            const page = await fetch(base + '/' + appType + '/');
+            const page = await fetch(base + '/' + appType + '/', {
+                headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; SM-A556E) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36' }
+            });
             assert.strictEqual(page.status, 200);
-            assert.match(page.headers.get('content-type'), /text\/html/);
+            assert.match(page.headers.get('content-type'), /text\\/html/);
             const html = await page.text();
             assert.ok(!html.includes('triggerApkAutoDownload'));
             assert.ok(!html.includes('Baixar ou atualizar app Android'));
-            if (appType === 'cliente') {
-                assert.ok(html.includes('href="/downloads/dna-auto-cliente.apk" hidden'));
-                assert.ok(html.includes('document.getElementById("dna-android-download").click()'));
-            } else {
-                assert.ok(!html.includes('dna-android-download'));
-            }
+            assert.ok(html.includes('window.location.assign'));
+            assert.ok(html.includes('/downloads/dna-auto-' + appType + '.apk'));
+            assert.ok(!html.includes('dna-android-download'));
 
             const nativePage = await fetch(base + '/' + appType, {
                 headers: { 'User-Agent': appType === 'cliente' ? 'DNAAutoAPK/2.5.20' : 'DNAOficinaAPK/2.5.21' }
             });
             assert.strictEqual(nativePage.status, 200);
-            assert.ok(!(await nativePage.text()).includes('dna-android-download'));
+            const nativeHtml = await nativePage.text();
+            assert.ok(!nativeHtml.includes('dna-android-download'));
+            assert.ok(!nativeHtml.includes('window.location.assign'));
 
             const filename = 'dna-auto-' + appType + '.apk';
             const releaseUrl = 'https://github.com/leopalmeira/DNA-AUTO/releases/download/apk-latest/' + filename;
