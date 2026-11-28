@@ -61,20 +61,31 @@ const staticHeaders = {
 
 // O acesso direto pelo navegador mantém o download automático do Cliente sem exibir um botão.
 for (const appType of ['cliente', 'oficina']) {
-    const pageRoutes = ['/' + appType, '/' + appType + '/index.html'];
+    // Tratar /cliente, /cliente/ e /cliente/index.html da mesma forma.
+    // Sem a barra final no roteamento, /cliente/ caía no express.static e
+    // não executava o disparo automático do APK.
+    const pageRoutes = ['/' + appType, '/' + appType + '/', '/' + appType + '/index.html'];
     app.get(pageRoutes, (req, res, next) => {
         res.vary('User-Agent');
         staticHeaders.setHeaders(res);
-        if (/\b(?:DNAAutoAPK|DNAOficinaAPK)\//i.test(req.get('User-Agent') || '')) return next();
+        const userAgent = req.get('User-Agent') || '';
+        // O APK instalado não deve iniciar outro download dentro do próprio app.
+        if (/\b(?:DNAAutoAPK|DNAOficinaAPK)\//i.test(userAgent)) return next();
 
         fs.readFile(path.join(PROJECT_ROOT, appType + '.app', 'index.html'), 'utf8', (error, html) => {
             if (error) return next(error);
-            if (appType !== 'cliente' || !/^\/cliente\/?$/.test(req.path)) {
-                return res.type('html').send(html);
-            }
+            if (!/Android/i.test(userAgent)) return res.type('html').send(html);
 
-            const autoDownload = '<a id="dna-android-download" href="/downloads/dna-auto-cliente.apk" hidden></a>'
-                + '<script>if (!window.matchMedia("(display-mode: standalone)").matches && !navigator.standalone) { document.getElementById("dna-android-download").click(); }</script>';
+            // Navegação direta para um attachment é mais confiável que clicar
+            // programaticamente em um link hidden durante o carregamento da página.
+            const filename = 'dna-auto-' + appType + '.apk';
+            const downloadUrl = '/downloads/' + filename;
+            const autoDownload = '<script>(function(){'
+                + 'if(window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) return;'
+                + 'var startDownload=function(){window.location.assign(' + JSON.stringify(downloadUrl) + ' + "?source=android&v=" + Date.now());};'
+                + 'if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){setTimeout(startDownload,500);},{once:true});}'
+                + 'else{setTimeout(startDownload,500);}'
+                + '})();</script>';
             res.type('html').send(html.replace('</body>', () => autoDownload + '\n</body>'));
         });
     });
