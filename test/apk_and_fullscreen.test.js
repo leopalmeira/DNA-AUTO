@@ -76,7 +76,7 @@ async function runTests() {
                 headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; SM-A556E) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36' }
             });
             assert.strictEqual(page.status, 200);
-            assert.match(page.headers.get('content-type'), /text\\/html/);
+            assert.match(page.headers.get('content-type'), /text\/html/);
             const html = await page.text();
             assert.ok(!html.includes('triggerApkAutoDownload'));
             assert.ok(!html.includes('Baixar ou atualizar app Android'));
