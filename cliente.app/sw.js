@@ -1,5 +1,5 @@
 // DNA AUTO Service Worker — PWA Oficial (Google Play Store & TWA Ready)
-const CACHE_NAME = 'dna-auto-v2.5.10-login-keyboard';
+const CACHE_NAME = 'dna-auto-v2.5.11-compact-login-art';
 const ASSETS_TO_CACHE = [
     '/',
     '/index.html',
@@ -19,7 +19,8 @@ const ASSETS_TO_CACHE = [
     '/img/icons/icon-512x512.png',
     '/img/icons/maskable-icon-512x512.png',
     '/img/icons/dna-logo.svg',
-    '/img/icons/favicon.png'
+    '/img/icons/favicon.png',
+    '/img/login-keyboard-compact.svg'
 ];
 
 // Instalação do Service Worker: Faz pré-cache dos assets estáticos
