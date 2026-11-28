@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="Silhueta de automóvel com iluminação azul">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#06172f"/><stop offset="1" stop-color="#020711"/></linearGradient>
+ <linearGradient id="car" x2="0" y2="1"><stop stop-color="#168cff" stop-opacity=".3"/><stop offset=".55" stop-color="#071a35" stop-opacity=".95"/><stop offset="1" stop-color="#020711"/></linearGradient>
+ <linearGradient id="beam"><stop stop-color="#008cff" stop-opacity="0"/><stop offset=".5" stop-color="#19a7ff" stop-opacity=".85"/><stop offset="1" stop-color="#008cff" stop-opacity="0"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="halo"><stop stop-color="#087dff" stop-opacity=".3"/><stop offset="1" stop-color="#087dff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="360" fill="url(#bg)"/>
+<ellipse cx="610" cy="300" rx="540" ry="100" fill="url(#halo)"/>
+<path d="M0 268H1200" stroke="#087dff" stroke-opacity=".25"/>
+<path d="M0 80L410 210M1200 48L790 215" stroke="url(#beam)" stroke-width="3" filter="url(#glow)"/>
+<path d="M165 244l72-18 100-80q39-31 104-39l230-12q78-3 135 39l95 67 101 23q32 8 39 35l-10 25H167z" fill="url(#car)" stroke="#138dff" stroke-width="5" filter="url(#glow)"/>
+<path d="M373 145q34-28 77-31l216-10q66-2 112 34l57 48H302z" fill="#07172d" stroke="#0d6bc7" stroke-width="3"/>
+<path d="M534 107l-10 83M676 105l44 82" stroke="#168cff" stroke-opacity=".55" stroke-width="3"/>
+<path d="M201 231l99-22 58 13-37 18-120 9zM924 221l80 17 20 17-105-9-34-17z" fill="#b8e8ff" filter="url(#glow)"/>
+<path d="M180 275h838" stroke="#168cff" stroke-width="3" stroke-opacity=".7" filter="url(#glow)"/>
+<circle cx="365" cy="273" r="52" fill="#020711" stroke="#168cff" stroke-width="7"/><circle cx="365" cy="273" r="25" fill="#0b2342" stroke="#75caff" stroke-width="4"/>
+<circle cx="880" cy="273" r="52" fill="#020711" stroke="#168cff" stroke-width="7"/><circle cx="880" cy="273" r="25" fill="#0b2342" stroke="#75caff" stroke-width="4"/>
+<path d="M90 322H1110" stroke="#0a68c7" stroke-opacity=".35" stroke-width="2"/>
+</svg>
