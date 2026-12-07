@@ -23,7 +23,8 @@
     "test:client_maintenance": "node test/client_maintenance_readonly.test.js",
     "test:client_booking": "node test/client_booking_preferred_workshop.test.js",
     "test:cors": "node --test test/cors_policy.test.js",
-    "test:firebase:backup": "node test/firebase.backup.test.js"
+    "test:firebase:backup": "node test/firebase.backup.test.js",
+    "test:beacon": "node --test test/beacon_protocol.test.js"
   },
   "keywords": [],
   "author": "",
