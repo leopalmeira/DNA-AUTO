@@ -106,6 +106,25 @@ if (!isOficina && !xml.includes('android:name=".DnaMileageService"')) {
     </receiver>
   </application>`);
 }
+// Instalador nativo de APK: download gerenciado pelo Android e confirmação no instalador do sistema.
+const installerTemplate = fs.readFileSync(path.join(__dirname, 'android', 'DnaApkInstallerPlugin.java.tpl'), 'utf8');
+const installerSource = installerTemplate.replace('br.com.dnaauto.PACKAGE', pkg);
+const installerPath = path.join(process.cwd(), 'android', 'app', 'src', 'main', 'java', ...pkgPath.split('/'), 'DnaApkInstallerPlugin.java');
+fs.writeFileSync(installerPath, installerSource);
+const xmlDir = path.join(process.cwd(), 'android', 'app', 'src', 'main', 'res', 'xml');
+fs.mkdirSync(xmlDir, { recursive: true });
+fs.writeFileSync(path.join(xmlDir, 'dna_apk_paths.xml'),
+  '<?xml version="1.0" encoding="utf-8"?>\\n<paths xmlns:android="http://schemas.android.com/apk/res/android"><external-files-path name="apk_downloads" path="Download/" /></paths>\\n');
+if (!xml.includes('android:name="androidx.core.content.FileProvider"')) {
+  xml = xml.replace('</application>', [
+    '    <provider android:name="androidx.core.content.FileProvider"',
+    '        android:authorities="' + pkg + '.fileprovider"',
+    '        android:exported="false" android:grantUriPermissions="true">',
+    '        <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/dna_apk_paths" />',
+    '    </provider>',
+    '  </application>'
+  ].join('\\n'));
+}
 fs.writeFileSync(manifestPath, xml);
 
 // 3. strings.xml com asset_statements
