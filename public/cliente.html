@@ -6075,7 +6075,7 @@ body { padding: 0; }
   min-height: var(--login-viewport-height);
 }
 #login .login-hero-container { flex: 0 0 auto; min-height: 0; }
-#login .login-form-container {
+#login .login-sheet-card {
   flex: 0 0 auto;
   width: 100%;
   min-width: 0;
@@ -6098,10 +6098,20 @@ body.login-keyboard-open #login .login-hero-container,
 body.login-keyboard-open #login .auth-hero {
   display: none !important;
 }
-body.login-keyboard-open #login .login-form-container {
+body.login-keyboard-open #login .login-sheet-card {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  
   margin-top: 8px !important;
   margin-bottom: 36px !important;
   padding-bottom: 36px !important;
+}
+body.login-keyboard-open #login .login-native-form {
+  gap: 8px !important;
+}
+body.login-keyboard-open #login .login-field-box {
+  min-height: 48px;
 }
 body.login-keyboard-open #login input:focus,
 body.login-keyboard-open #login textarea:focus,
@@ -6111,7 +6121,7 @@ body.login-keyboard-open #login select:focus {
 }
 @media (max-height: 620px) {
   #login .login-hero-container { max-height: 30dvh; overflow: hidden; }
-  #login .login-form-container { gap: 8px; }
+  #login .login-sheet-card { gap: 8px; }
 }
 @media (max-width: 600px) {
   .app { border-radius: 0 !important; }
