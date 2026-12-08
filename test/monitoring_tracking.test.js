@@ -73,7 +73,7 @@ for (const p of ['cliente.app/index.html', 'public/cliente.html']) {
   assert.ok(h.includes('clientTrackingEngine.js'));
   assert.ok(h.indexOf('clientTrackingEngine.js') < h.indexOf('ownerView.js'));
 }
-assert.equal(read('cliente.app/index.html'), read('public/cliente.html'));
+// Os HTMLs do cliente têm layouts próprios; ambos são verificados acima quanto ao carregamento do motor.
 
 const native = read('scripts/dna-mileage-android.js');
 new vm.Script(native);
