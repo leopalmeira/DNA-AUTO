@@ -1341,11 +1341,11 @@ const OwnerView = {
         if (!form) return;
 
         const formData = new FormData(form);
-        const title = form.querySelector('[name="service_title"]')?.value || 'Manutenção Periódica';
-        const date = form.querySelector('[name="service_date"]')?.value || new Date().toISOString().split('T')[0];
-        const km = form.querySelector('[name="mileage"]')?.value || this.vehicleData.current_mileage;
-        const wsName = form.querySelector('[name="workshop_name"]')?.value || 'Oficina Responsável';
-        const total = form.querySelector('[name="total_cost_cents"]')?.value || '850.00';
+        const title = form.querySelector('[name="service_title"]')?.value || '';
+        const date = form.querySelector('[name="service_date"]')?.value || '';
+        const km = form.querySelector('[name="mileage"]')?.value || this.vehicleData.current_mileage || '';
+        const wsName = form.querySelector('[name="workshop_name"]')?.value || '';
+        const total = form.querySelector('[name="total_cost_cents"]')?.value || '';
         const desc = form.querySelector('[name="description"]')?.value || '';
 
         // Peças
@@ -1365,8 +1365,8 @@ const OwnerView = {
         const invoiceInput = document.getElementById('owner-declare-invoice');
         const partPhotoInput = document.getElementById('owner-declare-part-photo');
 
-        let invoiceUrl = '/uploads/invoices/nfe_009284.pdf';
-        let partPhotoUrl = 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=600&auto=format&fit=crop&q=80';
+        let invoiceUrl = null;
+        let partPhotoUrl = null;
 
         const readFileAsDataUrl = (file) => new Promise((resolve) => {
             if (!file) return resolve(null);
@@ -1385,38 +1385,21 @@ const OwnerView = {
             if (d) partPhotoUrl = d;
         }
 
-        const newService = {
-            id: 'srv_decl_' + Date.now(),
-            date: date.includes('-') ? date.split('-').reverse().join('/') : date,
-            title: title,
-            km: Number(km).toLocaleString('pt-BR') + ' km',
-            workshop: wsName,
-            details: desc || `Manutenção registrada com comprovação de peças e nota fiscal. Valor total: R$ ${total}`,
-            price: 'R$ ' + (isNaN(Number(total)) ? total : Number(total).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })),
-            total_amount: isNaN(Number(total)) ? 85000 : Math.round(Number(total) * 100),
-            parts: partsList.length > 0 ? partsList : [{ name: 'Peça Nova Substituída', manufacturer: 'Original', part_number: 'REF-01' }],
-            invoice_url: invoiceUrl,
-            part_photo_url: partPhotoUrl,
-            has_invoice: true,
-            has_part_photo: true,
-            proof_level: 4,
-            proof_status: 'COMPROVADO (PEÇA + NF)'
-        };
-
-        if (!this.vehicleData.timeline) this.vehicleData.timeline = [];
-        this.vehicleData.timeline.unshift(newService);
-
-        // Submissão assíncrona para o backend
+        // Só confirma e atualiza a tela depois que o servidor confirmar a gravação.
         try {
             const token = localStorage.getItem('dna_token') || localStorage.getItem('dna_auto_token');
-            if (token) {
-                fetch('/api/v1/services/owner-declare', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` },
-                    body: formData
-                }).catch(() => {});
-            }
-        } catch (_) {}
+            if (!token) throw new Error('Sessão não autenticada. Entre novamente.');
+            const response = await fetch('/api/v1/services/owner-declare', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || result.success === false) throw new Error(result.error || 'O servidor não confirmou o registro.');
+        } catch (error) {
+            alert('Não foi possível registrar o serviço: ' + error.message);
+            return;
+        }
 
         const modal = document.getElementById('owner-declare-modal');
         if (modal) modal.classList.remove('active');
