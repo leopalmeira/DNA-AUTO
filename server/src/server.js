@@ -242,7 +242,20 @@ app.get(['/downloads/dna-auto-cliente.apk', '/downloads/dna-auto-oficina.apk'], 
 
 app.get('/.well-known/assetlinks.json', (req, res) => {
     res.set('Cache-Control', 'no-store');
-    res.json([]);
+    const statements = [];
+    const fingerprints = [
+        [ANDROID_PACKAGE_NAME, String(process.env.DNA_ANDROID_CLIENT_SHA256 || '').replace(/[^a-f0-9]/gi, '').toUpperCase()],
+        [ANDROID_OFICINA_PACKAGE_NAME, String(process.env.DNA_ANDROID_OFICINA_SHA256 || '').replace(/[^a-f0-9]/gi, '').toUpperCase()]
+    ];
+    for (const [packageName, fingerprint] of fingerprints) {
+        if (/^[A-F0-9]{64}$/.test(fingerprint)) {
+            statements.push({
+                relation: ['delegate_permission/common.handle_all_urls'],
+                target: { namespace: 'android_app', package_name: packageName, sha256_cert_fingerprints: [fingerprint] }
+            });
+        }
+    }
+    res.json(statements);
 });
 
 // Endpoint de Ativação do Cliente via Código da Oficina
