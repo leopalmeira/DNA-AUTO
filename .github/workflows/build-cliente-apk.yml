@@ -220,8 +220,8 @@ jobs:
         run: |
           set -euo pipefail
           BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)
-          SHA_CLIENTE=$("$BUILD_TOOLS/apksigner" verify --print-certs dna-auto-cliente.apk | tr -d ':' | grep -Eo '[A-Fa-f0-9]{64}' | head -n1)
-          SHA_OFICINA=$("$BUILD_TOOLS/apksigner" verify --print-certs dna-auto-oficina.apk | tr -d ':' | grep -Eo '[A-Fa-f0-9]{64}' | head -n1)
+          SHA_CLIENTE=$("$BUILD_TOOLS/apksigner" verify --print-certs dna-auto-cliente.apk | tr -d ':' | grep -Eo '[A-Fa-f0-9]{64}' | sed -n '1p')
+          SHA_OFICINA=$("$BUILD_TOOLS/apksigner" verify --print-certs dna-auto-oficina.apk | tr -d ':' | grep -Eo '[A-Fa-f0-9]{64}' | sed -n '1p')
           test -n "$SHA_CLIENTE" && test -n "$SHA_OFICINA"
           echo "SHA256 Cliente: $SHA_CLIENTE"
           echo "SHA256 Oficina: $SHA_OFICINA"
