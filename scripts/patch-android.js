@@ -217,6 +217,7 @@ fs.writeFileSync(mainActivityPath, [
   '    @Override',
   '    protected void onCreate(Bundle savedInstanceState) {',
   ...(isOficina ? [] : ['        registerPlugin(DnaMileagePlugin.class);']),
+  '        registerPlugin(DnaApkInstallerPlugin.class);',
   '        super.onCreate(savedInstanceState);',
   `        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.parseColor("${navBarColor}")));`,
   '        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);',
