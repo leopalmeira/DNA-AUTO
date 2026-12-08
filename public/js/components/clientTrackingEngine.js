@@ -92,6 +92,25 @@ const DnaTrackingEngine = {
         this.lastError = null;
         try {
             // Sincronize dados nativos antigos antes de trocar veículo/base do hodômetro.
+            let permissions = await native.getPermissions();
+            if (!permissions.fineLocation) {
+                await native.requestLocationPermission();
+                permissions = await native.getPermissions();
+            }
+            if (!permissions.fineLocation) {
+                throw new Error('A localização precisa é necessária para registrar os quilômetros do veículo.');
+            }
+            if (permissions.backgroundLocationRequired && !permissions.backgroundLocation) {
+                window.alert('Para o DNA AUTO contar os quilômetros mesmo com o aplicativo fechado, habilite a localização "Permitir o tempo todo". Na tela de configurações que será aberta, entre em Permissões > Localização e selecione essa opção. Depois, volte ao DNA AUTO e ative o monitoramento novamente.');
+                await native.openAppSettings();
+                throw new Error('Falta autorizar a localização "Permitir o tempo todo". Volte ao DNA AUTO depois de habilitar essa opção.');
+            }
+            if (!permissions.notifications) {
+                window.alert('Ative as notificações do DNA AUTO nas configurações do Android para acompanhar o estado do monitoramento e receber alertas de manutenção.');
+                await native.openAppSettings();
+                throw new Error('As notificações precisam estar autorizadas para o monitoramento.');
+            }
+
             const state = await native.getState();
             if (state?.plate && state.plate !== plate && state.trips?.length) {
                 await this.syncNativeTrips();
