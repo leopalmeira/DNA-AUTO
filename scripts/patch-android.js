@@ -108,7 +108,7 @@ if (!isOficina && !xml.includes('android:name=".DnaMileageService"')) {
 }
 // Instalador nativo de APK: download gerenciado pelo Android e confirmação no instalador do sistema.
 const installerTemplate = fs.readFileSync(path.join(__dirname, 'android', 'DnaApkInstallerPlugin.java.tpl'), 'utf8');
-const installerSource = installerTemplate.replace('br.com.dnaauto.PACKAGE', pkg);
+const installerSource = installerTemplate.replace('br.com.dnaauto.PACKAGE', pkg).replace('SERVER_HOST', host);
 const installerPath = path.join(process.cwd(), 'android', 'app', 'src', 'main', 'java', ...pkgPath.split('/'), 'DnaApkInstallerPlugin.java');
 fs.writeFileSync(installerPath, installerSource);
 const xmlDir = path.join(process.cwd(), 'android', 'app', 'src', 'main', 'res', 'xml');
