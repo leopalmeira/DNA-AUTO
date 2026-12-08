@@ -7122,3 +7122,95 @@ body.is-owner-app .dna-phone-frame {
 .dna-print-btn-primary:active {
     transform: scale(0.98);
 }
+
+/* Correção definitiva: tela edge-to-edge e teclado adaptável no login do cliente. */
+html, body {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  margin: 0;
+  overscroll-behavior-x: none;
+}
+@media (max-width: 600px) {
+  body.is-owner-app,
+  body.is-owner-app #app,
+  body.is-owner-app .dna-app-viewport,
+  body.is-owner-app .dna-phone-frame {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    border-radius: 0 !important;
+  }
+  body.is-owner-app .dna-app-viewport,
+  body.is-owner-app .dna-phone-frame {
+    min-height: 100dvh !important;
+    height: 100dvh !important;
+    max-height: none !important;
+  }
+}
+#login.screen.auth {
+  width: 100%;
+  min-width: 0;
+  height: 100dvh;
+  min-height: 100dvh;
+  max-height: none;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-top: max(env(safe-area-inset-top, 0px), 8px);
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(18px, env(safe-area-inset-left, 0px));
+  scroll-padding-block: 18px 32px;
+}
+#login.screen.auth[style*="--login-viewport-height"] {
+  height: var(--login-viewport-height);
+  min-height: var(--login-viewport-height);
+}
+#login .login-hero-container {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+#login .login-form-container {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  margin-top: 12px;
+  margin-bottom: 18px;
+  scroll-margin-block: 12px 32px;
+}
+#login input, #login textarea, #login select {
+  scroll-margin-block: 18px 36px;
+}
+body.login-keyboard-open #login.screen.auth {
+  justify-content: flex-start !important;
+  height: var(--login-viewport-height, 100dvh) !important;
+  min-height: var(--login-viewport-height, 100dvh) !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: max(28px, env(safe-area-inset-bottom, 0px)) !important;
+  scroll-padding-bottom: 36px;
+}
+body.login-keyboard-open #login .login-hero-container {
+  display: none !important;
+}
+body.login-keyboard-open #login .login-form-container {
+  margin-top: 8px !important;
+  margin-bottom: 28px !important;
+  padding-bottom: 24px;
+}
+body.login-keyboard-open #login input:focus,
+body.login-keyboard-open #login textarea:focus,
+body.login-keyboard-open #login select:focus {
+  scroll-margin-top: 16px;
+  scroll-margin-bottom: 42px;
+}
+@media (max-height: 620px) {
+  #login .login-hero-container { max-height: 30dvh; overflow: hidden; }
+  #login .login-form-container { margin-top: 6px; }
+}
+
