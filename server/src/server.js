@@ -145,7 +145,8 @@ async function getApkReleaseManifest() {
     }
     for (const appType of ['cliente', 'oficina']) {
         const entry = manifest.apps[appType];
-        if (entry.package_name !== (appType === 'oficina' ? ANDROID_OFICINA_PACKAGE_NAME : ANDROID_PACKAGE_NAME) ||
+        if (entry.apk_name !== 'dna-auto-' + appType + '.apk' || !Number.isSafeInteger(Number(entry.apk_size)) || Number(entry.apk_size) < 1 ||
+            entry.package_name !== (appType === 'oficina' ? ANDROID_OFICINA_PACKAGE_NAME : ANDROID_PACKAGE_NAME) ||
             !Number.isSafeInteger(Number(entry.version_code)) || Number(entry.version_code) < 1 ||
             !/^\d+\.\d+\.\d+$/.test(entry.version) ||
             !/^[a-f0-9]{64}$/i.test(entry.sha256 || '')) {
