@@ -67,7 +67,7 @@ for (const appType of ['cliente', 'oficina']) {
         res.vary('User-Agent');
         staticHeaders.setHeaders(res);
         const userAgent = req.get('User-Agent') || '';
-        if (/\b(?:DNAAutoAPK|DNAOficinaAPK)\\//i.test(userAgent)) return next();
+        if (userAgent.includes('DNAAutoAPK/') || userAgent.includes('DNAOficinaAPK/')) return next();
         fs.readFile(path.join(PROJECT_ROOT, appType + '.app', 'index.html'), 'utf8', (error, html) => {
             if (error) return next(error);
             return res.type('html').send(html);
