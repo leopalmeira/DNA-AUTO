@@ -34,7 +34,14 @@ function requireWorkshopProofPermission(req, res, next) {
     next();
 }
 
-router.post('/workshop-register', authenticateToken, requireWorkshopProofPermission, (req, res, next) => {
+function requireWorkshopOwnerOrAdmin(req, res, next) {
+    if (req.user?.role_code !== 'ADMIN' && req.user?.role_code !== 'WORKSHOP_OWNER') {
+        return res.status(403).json({ success: false, code: 'WORKSHOP_OWNER_REQUIRED', error: 'Somente o responsável da oficina pode informar valores e concluir serviços.' });
+    }
+    next();
+}
+
+router.post('/workshop-register', authenticateToken, requireWorkshopOwnerOrAdmin, requireWorkshopProofPermission, (req, res, next) => {
     upload.fields([
         { name: 'photos', maxCount: 6 },
         { name: 'invoice', maxCount: 1 }
