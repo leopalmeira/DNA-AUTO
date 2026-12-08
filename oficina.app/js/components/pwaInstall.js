@@ -46,18 +46,18 @@ const PwaInstall = {
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
                              window.navigator.standalone === true ||
                              document.referrer.includes('android-app://');
-        const isNative = /\\b(?:DNAAutoAPK|DNAOficinaAPK)\\//i.test(navigator.userAgent);
+        const isNative = /\b(?:DNAAutoAPK|DNAOficinaAPK)\//i.test(navigator.userAgent);
         this.isInstalled = isStandalone || isNative;
         return this.isInstalled;
     },
 
     isNativeAndroid() {
-        return /\\b(?:DNAAutoAPK|DNAOficinaAPK)\\//i.test(navigator.userAgent) &&
+        return /\b(?:DNAAutoAPK|DNAOficinaAPK)\//i.test(navigator.userAgent) &&
             !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DnaApkInstaller);
     },
 
     async checkForUpdates() {
-        const appType = /DNAOficinaAPK\\//i.test(navigator.userAgent) || location.pathname.startsWith('/oficina') ? 'oficina' : 'cliente';
+        const appType = /DNAOficinaAPK\//i.test(navigator.userAgent) || location.pathname.startsWith('/oficina') ? 'oficina' : 'cliente';
         const currentCode = Number(new URLSearchParams(location.search).get('apk_code') || 0);
         try {
             const response = await fetch('/api/v1/app/version' + (appType === 'oficina' ? '?app=oficina' : ''), { cache: 'no-store' });
@@ -132,7 +132,7 @@ const PwaInstall = {
         const isAndroid = /Android/i.test(navigator.userAgent);
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
         if (this.isNativeAndroid()) {
-            const appType = /DNAOficinaAPK\\//i.test(navigator.userAgent) || location.pathname.startsWith('/oficina') ? 'oficina' : 'cliente';
+            const appType = /DNAOficinaAPK\//i.test(navigator.userAgent) || location.pathname.startsWith('/oficina') ? 'oficina' : 'cliente';
             const url = new URL(this.apkUrl || '/downloads/dna-auto-' + appType + '.apk', location.origin).href;
             try {
                 await window.Capacitor.Plugins.DnaApkInstaller.downloadAndInstall({ url });
