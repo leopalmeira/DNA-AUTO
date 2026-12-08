@@ -6,6 +6,7 @@ const PwaInstall = {
     isUpdateAvailable: false,
     apkUrl: null,
     latestVersion: null,
+    apkSha256: null,
 
     init() {
         // Detecta se já está rodando como aplicativo instalado
@@ -70,6 +71,7 @@ const PwaInstall = {
                 this.isUpdateAvailable = true;
                 this.apkUrl = release.apk_url;
                 this.latestVersion = release.version;
+                this.apkSha256 = release.sha256;
                 this.renderPlayStoreModal();
             }
         } catch (error) {
@@ -137,7 +139,7 @@ const PwaInstall = {
             const appType = /DNAOficinaAPK\//i.test(navigator.userAgent) || location.pathname.startsWith('/oficina') ? 'oficina' : 'cliente';
             const url = new URL(this.apkUrl || '/downloads/dna-auto-' + appType + '.apk', location.origin).href;
             try {
-                await window.Capacitor.Plugins.DnaApkInstaller.downloadAndInstall({ url });
+                await window.Capacitor.Plugins.DnaApkInstaller.downloadAndInstall({ url, sha256: this.apkSha256 });
                 this.closeInstallModal();
                 alert('Download iniciado. Ao terminar, confirme a instalação na tela do Android.');
             } catch (error) {
