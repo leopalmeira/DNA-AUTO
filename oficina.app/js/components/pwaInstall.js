@@ -129,6 +129,25 @@ const PwaInstall = {
 
     // Executa a instalação via clique do usuário no botão oficial
     async installNow() {
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        if (this.isNativeAndroid()) {
+            const appType = /DNAOficinaAPK\\//i.test(navigator.userAgent) || location.pathname.startsWith('/oficina') ? 'oficina' : 'cliente';
+            const url = new URL(this.apkUrl || '/downloads/dna-auto-' + appType + '.apk', location.origin).href;
+            try {
+                await window.Capacitor.Plugins.DnaApkInstaller.downloadAndInstall({ url });
+                this.closeInstallModal();
+                alert('Download iniciado. Ao terminar, confirme a instalação na tela do Android.');
+            } catch (error) {
+                alert(error && error.message ? error.message : 'Autorize a instalação de aplicativos para o DNA AUTO nas configurações do Android e tente novamente.');
+            }
+            return;
+        }
+        if (isAndroid) {
+            const appType = location.pathname.startsWith('/oficina') ? 'oficina' : 'cliente';
+            location.href = this.apkUrl || '/downloads/dna-auto-' + appType + '.apk';
+            return;
+        }
         if (this.deferredPrompt) {
             try {
                 this.deferredPrompt.prompt();
@@ -141,15 +160,10 @@ const PwaInstall = {
             } catch (err) {
                 console.error('Erro ao acionar prompt PWA:', err);
             }
+        } else if (isIOS) {
+            alert('📱 Para instalar no iPhone / iPad:\\n1. Toque em Compartilhar no Safari.\\n2. Escolha "Adicionar à Tela de Início".\\n3. Confirme em "Adicionar".');
         } else {
-            // Guia dinâmico de acordo com a plataforma
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            if (isIOS) {
-                alert('📱 Para instalar no iPhone / iPad:\n1. Toque no botão de Compartilhar (ícone com quadrado e seta para cima ⎋)\n2. Role para baixo e selecione "Adicionar à Tela de Início" ➕');
-            } else {
-                // No Chrome / Edge desktop ou Android
-                alert('📲 Para instalar no computador ou celular:\nClique no ícone de instalação (+) na barra de endereço do navegador ou no menu do navegador (⋮) > "Instalar DNA AUTO".');
-            }
+            alert('Abra o menu do navegador e escolha "Instalar DNA AUTO".');
         }
     },
 
