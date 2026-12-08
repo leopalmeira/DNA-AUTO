@@ -241,22 +241,30 @@ app.get(['/downloads/dna-auto-cliente.apk', '/downloads/dna-auto-oficina.apk'], 
     }
 });
 
-app.get('/.well-known/assetlinks.json', (req, res) => {
+app.get('/.well-known/assetlinks.json', async (req, res) => {
     res.set('Cache-Control', 'no-store');
-    const statements = [];
-    const fingerprints = [
-        [ANDROID_PACKAGE_NAME, String(process.env.DNA_ANDROID_CLIENT_SHA256 || '').replace(/[^a-f0-9]/gi, '').toUpperCase()],
-        [ANDROID_OFICINA_PACKAGE_NAME, String(process.env.DNA_ANDROID_OFICINA_SHA256 || '').replace(/[^a-f0-9]/gi, '').toUpperCase()]
-    ];
-    for (const [packageName, fingerprint] of fingerprints) {
-        if (/^[A-F0-9]{64}$/.test(fingerprint)) {
-            statements.push({
-                relation: ['delegate_permission/common.handle_all_urls'],
-                target: { namespace: 'android_app', package_name: packageName, sha256_cert_fingerprints: [fingerprint] }
-            });
+    try {
+        const manifest = await getApkReleaseManifest();
+        const statements = [];
+        for (const appType of ['cliente', 'oficina']) {
+            const entry = manifest.apps[appType];
+            const fingerprint = String(entry.certificate_sha256 || '').replace(/[^a-f0-9]/gi, '').toUpperCase();
+            if (/^[A-F0-9]{64}$/.test(fingerprint)) {
+                statements.push({
+                    relation: ['delegate_permission/common.handle_all_urls'],
+                    target: {
+                        namespace: 'android_app',
+                        package_name: entry.package_name,
+                        sha256_cert_fingerprints: [fingerprint]
+                    }
+                });
+            }
         }
+        return res.json(statements);
+    } catch (error) {
+        console.error('[APK] Não foi possível carregar os App Links:', error.message);
+        return res.status(503).json([]);
     }
-    res.json(statements);
 });
 
 // Endpoint de Ativação do Cliente via Código da Oficina
