@@ -114,7 +114,7 @@ fs.writeFileSync(installerPath, installerSource);
 const xmlDir = path.join(process.cwd(), 'android', 'app', 'src', 'main', 'res', 'xml');
 fs.mkdirSync(xmlDir, { recursive: true });
 fs.writeFileSync(path.join(xmlDir, 'dna_apk_paths.xml'),
-  '<?xml version="1.0" encoding="utf-8"?>\\n<paths xmlns:android="http://schemas.android.com/apk/res/android"><external-files-path name="apk_downloads" path="Download/" /></paths>\\n');
+  '<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android"><external-files-path name="apk_downloads" path="Download/" /></paths>\n');
 if (!xml.includes('android:name="androidx.core.content.FileProvider"')) {
   xml = xml.replace('</application>', [
     '    <provider android:name="androidx.core.content.FileProvider"',
@@ -123,7 +123,7 @@ if (!xml.includes('android:name="androidx.core.content.FileProvider"')) {
     '        <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/dna_apk_paths" />',
     '    </provider>',
     '  </application>'
-  ].join('\\n'));
+  ].join('\n'));
 }
 fs.writeFileSync(manifestPath, xml);
 
