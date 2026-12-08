@@ -21,6 +21,7 @@ const PwaInstall = {
         // Escuta evento nativo de instalação do navegador
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
+            if (/Android/i.test(navigator.userAgent)) return;
             this.deferredPrompt = e;
             window.deferredPwaPrompt = e;
             console.log('📲 [PWA] Evento beforeinstallprompt capturado com sucesso.');
@@ -47,7 +48,8 @@ const PwaInstall = {
                              window.navigator.standalone === true ||
                              document.referrer.includes('android-app://');
         const isNative = /\b(?:DNAAutoAPK|DNAOficinaAPK)\//i.test(navigator.userAgent);
-        this.isInstalled = isStandalone || isNative;
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        this.isInstalled = isAndroid ? isNative : isStandalone;
         return this.isInstalled;
     },
 
