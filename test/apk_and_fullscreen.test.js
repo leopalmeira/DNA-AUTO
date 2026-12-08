@@ -52,22 +52,6 @@ async function runTests() {
         s.listen(0, '127.0.0.1', () => resolve(s));
     });
 
-    const originalGlobalFetch = global.fetch;
-    const testManifest = {
-        schema_version: 1,
-        source_commit: 'test123',
-        apps: {
-            cliente: { apk_name: 'dna-auto-cliente.apk', package_name: 'br.com.dnaauto.cliente', version: '2.6.0', version_code: 260, mandatory: false, apk_size: 4, sha256: 'a'.repeat(64) },
-            oficina: { apk_name: 'dna-auto-oficina.apk', package_name: 'br.com.dnaauto.oficina', version: '2.6.1', version_code: 261, mandatory: true, apk_size: 4, sha256: 'b'.repeat(64) }
-        }
-    };
-    global.fetch = (url, options) => {
-        if (url === 'https://github.com/leopalmeira/DNA-AUTO/releases/download/apk-latest/dna-auto-release.json') {
-            return Promise.resolve(new Response(JSON.stringify(testManifest), { headers: { 'Content-Type': 'application/json' } }));
-        }
-        return originalGlobalFetch(url, options);
-    };
-
     try {
         const port = server.address().port;
         const base = `http://127.0.0.1:${port}`;
@@ -82,10 +66,9 @@ async function runTests() {
             const info = await result.json();
             assert.strictEqual(info.success, true);
             assert.strictEqual(info.app, appType);
-            assert.strictEqual(info.apk_available, true);
-            assert.strictEqual(info.apk_url, '/downloads/dna-auto-' + appType + '.apk');
-            assert.strictEqual(info.force_update, appType === 'oficina');
-            assert.strictEqual(info.version_code, appType === 'oficina' ? 261 : 260);
+            assert.strictEqual(info.apk_available, false);
+            assert.strictEqual(info.apk_url, null);
+            assert.strictEqual(info.force_update, false);
         }
 
         for (const appType of ['cliente', 'oficina']) {
@@ -97,8 +80,8 @@ async function runTests() {
             const html = await page.text();
             assert.ok(!html.includes('triggerApkAutoDownload'));
             assert.ok(!html.includes('Baixar ou atualizar app Android'));
-            assert.ok(!html.includes('window.location.assign'));
-            assert.ok(!html.includes('dna-auto-' + appType + '.apk'));
+            assert.ok(html.includes('window.location.assign'));
+            assert.ok(html.includes('/downloads/dna-auto-' + appType + '.apk'));
             assert.ok(!html.includes('dna-android-download'));
 
             const nativePage = await fetch(base + '/' + appType, {
@@ -145,9 +128,8 @@ async function runTests() {
 
         const assetLinks = await fetch(base + '/.well-known/assetlinks.json');
         assert.deepStrictEqual(await assetLinks.json(), []);
-        console.log('Cliente e Oficina não iniciam downloads silenciosos; manifesto de versões e APKs assinados são servidos corretamente.');
+        console.log('Cliente e Oficina abrem pela web em tela cheia, com os APKs disponíveis por links diretos.');
     } finally {
-        global.fetch = originalGlobalFetch;
         if (server) {
             server.close();
         }
