@@ -51,15 +51,10 @@ const manifestPath = path.join(process.cwd(), 'android', 'app', 'src', 'main', '
 let xml = fs.readFileSync(manifestPath, 'utf8');
 
 // O teclado deve redimensionar a WebView para que o formulário acompanhe o viewport.
-xml = xml.replace(
-  /(<activity\\b[^>]*)(\\s+android:windowSoftInputMode="[^"]*")?/,
-  (match, activityOpen, softInput) => {
-    const modes = (softInput || '').replace(/android:windowSoftInputMode="|"/g, '');
-    const values = modes ? modes.split('|').filter(Boolean) : [];
-    const next = [...new Set([...values.filter(v => v !== 'adjustPan'), 'adjustResize'])].join('|');
-    return activityOpen + ' android:windowSoftInputMode="' + next + '"';
-  }
-);
+xml = xml.replace(/<activity\\b[^>]*>/, (activityTag) => {
+  const cleaned = activityTag.replace(/\\s+android:windowSoftInputMode="[^"]*"/, '');
+  return cleaned.replace(/>$/, ' android:windowSoftInputMode="adjustResize">');
+});
 
 const perms = isOficina
   ? [
