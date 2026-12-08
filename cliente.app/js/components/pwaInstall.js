@@ -163,7 +163,7 @@ const PwaInstall = {
                 console.error('Erro ao acionar prompt PWA:', err);
             }
         } else if (isIOS) {
-            alert('📱 Para instalar no iPhone / iPad:\\n1. Toque em Compartilhar no Safari.\\n2. Escolha "Adicionar à Tela de Início".\\n3. Confirme em "Adicionar".');
+            alert('📱 Para instalar no iPhone / iPad:\n1. Toque em Compartilhar no Safari.\n2. Escolha "Adicionar à Tela de Início".\n3. Confirme em "Adicionar".');
         } else {
             alert('Abra o menu do navegador e escolha "Instalar DNA AUTO".');
         }
