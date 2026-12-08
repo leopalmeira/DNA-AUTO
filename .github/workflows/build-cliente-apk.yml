@@ -81,7 +81,7 @@ jobs:
       - name: Testar manifesto e fluxo de distribuição APK
         run: |
           npm install
-          npm run test:apk_fullscreen
+          node test/apk_install_flow.test.js
 
       - name: Compilar APK do Cliente (dna-auto-cliente.apk)
         working-directory: android-client
