@@ -3,10 +3,17 @@ const PwaInstall = {
     deferredPrompt: null,
     isInstalled: false,
     hasAutoPrompted: false,
+    isUpdateAvailable: false,
+    apkUrl: null,
+    latestVersion: null,
 
     init() {
         // Detecta se já está rodando como aplicativo instalado
         this.checkIfInstalled();
+        if (/Android/i.test(navigator.userAgent) && !this.isInstalled) {
+            setTimeout(() => this.promptInstallIfEligible(), 1200);
+        }
+        if (this.isNativeAndroid()) this.checkForUpdates();
 
         // Registra Service Worker
         this.registerServiceWorker();
@@ -39,8 +46,33 @@ const PwaInstall = {
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
                              window.navigator.standalone === true ||
                              document.referrer.includes('android-app://');
-        this.isInstalled = isStandalone;
-        return isStandalone;
+        const isNative = /\\b(?:DNAAutoAPK|DNAOficinaAPK)\\//i.test(navigator.userAgent);
+        this.isInstalled = isStandalone || isNative;
+        return this.isInstalled;
+    },
+
+    isNativeAndroid() {
+        return /\\b(?:DNAAutoAPK|DNAOficinaAPK)\\//i.test(navigator.userAgent) &&
+            !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DnaApkInstaller);
+    },
+
+    async checkForUpdates() {
+        const appType = /DNAOficinaAPK\\//i.test(navigator.userAgent) || location.pathname.startsWith('/oficina') ? 'oficina' : 'cliente';
+        const currentCode = Number(new URLSearchParams(location.search).get('apk_code') || 0);
+        try {
+            const response = await fetch('/api/v1/app/version' + (appType === 'oficina' ? '?app=oficina' : ''), { cache: 'no-store' });
+            if (!response.ok) return;
+            const release = await response.json();
+            if (!release.success || !release.apk_available || !release.apk_url) return;
+            if (Number(release.version_code) > currentCode) {
+                this.isUpdateAvailable = true;
+                this.apkUrl = release.apk_url;
+                this.latestVersion = release.version;
+                this.renderPlayStoreModal();
+            }
+        } catch (error) {
+            console.warn('[APK] Não foi possível verificar atualizações:', error);
+        }
     },
 
     registerServiceWorker() {
@@ -197,7 +229,7 @@ const PwaInstall = {
                 <div class="dna-pwa-actions-block">
                     <button class="dna-pwa-install-btn" onclick="PwaInstall.installNow()">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        <span>INSTALAR NA ÁREA DE TRABALHO</span>
+                        <span>${this.isUpdateAvailable ? "ATUALIZAR APLICATIVO" : (/Android/i.test(navigator.userAgent) ? "BAIXAR APLICATIVO ANDROID" : "INSTALAR NA ÁREA DE TRABALHO")}</span>
                     </button>
                     <button class="dna-pwa-skip-btn" onclick="PwaInstall.closeInstallModal()">
                         Continuar navegando pela web
