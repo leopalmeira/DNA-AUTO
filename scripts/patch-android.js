@@ -51,8 +51,8 @@ const manifestPath = path.join(process.cwd(), 'android', 'app', 'src', 'main', '
 let xml = fs.readFileSync(manifestPath, 'utf8');
 
 // O teclado deve redimensionar a WebView para que o formulário acompanhe o viewport.
-xml = xml.replace(/<activity\\b[^>]*>/, (activityTag) => {
-  const cleaned = activityTag.replace(/\\s+android:windowSoftInputMode="[^"]*"/, '');
+xml = xml.replace(/<activity\b[^>]*>/, (activityTag) => {
+  const cleaned = activityTag.replace(/\s+android:windowSoftInputMode="[^"]*"/, '');
   return cleaned.replace(/>$/, ' android:windowSoftInputMode="adjustResize">');
 });
 
