@@ -12,8 +12,8 @@ async function main() {
         schema_version: 1,
         source_commit: 'test-commit',
         apps: {
-            cliente: { apk_name: 'dna-auto-cliente.apk', package_name: 'br.com.dnaauto.cliente', version: '2.6.0', version_code: 260, mandatory: false, apk_size: 4, sha256: 'a'.repeat(64) },
-            oficina: { apk_name: 'dna-auto-oficina.apk', package_name: 'br.com.dnaauto.oficina', version: '2.6.1', version_code: 261, mandatory: true, apk_size: 4, sha256: 'b'.repeat(64) }
+            cliente: { apk_name: 'dna-auto-cliente.apk', package_name: 'br.com.dnaauto.cliente', version: '2.6.0', version_code: 260, mandatory: false, apk_size: 4, sha256: 'a'.repeat(64), certificate_sha256: 'c'.repeat(64) },
+            oficina: { apk_name: 'dna-auto-oficina.apk', package_name: 'br.com.dnaauto.oficina', version: '2.6.1', version_code: 261, mandatory: true, apk_size: 4, sha256: 'b'.repeat(64), certificate_sha256: 'd'.repeat(64) }
         }
     };
     const apkBytes = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
@@ -61,11 +61,18 @@ async function main() {
             assert.deepEqual(Buffer.from(await apk.arrayBuffer()), apkBytes);
         }
 
+        const assetLinks = await fetch(base + '/.well-known/assetlinks.json');
+        const statements = await assetLinks.json();
+        assert.equal(statements.length, 2);
+        assert.equal(statements[0].target.package_name, 'br.com.dnaauto.cliente');
+        assert.equal(statements[1].target.package_name, 'br.com.dnaauto.oficina');
+
         for (const file of ['cliente.app/js/components/pwaInstall.js', 'oficina.app/js/components/pwaInstall.js']) {
             const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
             assert.ok(source.includes('checkForUpdates'));
             assert.ok(source.includes('DnaApkInstaller'));
             assert.ok(source.includes('downloadAndInstall'));
+            assert.ok(source.includes('sha256: this.apkSha256'));
         }
         const patch = fs.readFileSync(path.join(__dirname, '..', 'scripts/patch-android.js'), 'utf8');
         assert.ok(patch.includes('registerPlugin(DnaApkInstallerPlugin.class)'));
@@ -74,6 +81,9 @@ async function main() {
         const plugin = fs.readFileSync(path.join(__dirname, '..', 'scripts/android/DnaApkInstallerPlugin.java.tpl'), 'utf8');
         assert.ok(plugin.includes('ACTION_MANAGE_UNKNOWN_APP_SOURCES'));
         assert.ok(plugin.includes('DownloadManager'));
+        assert.ok(plugin.includes('MessageDigest'));
+        const releaseGenerator = fs.readFileSync(path.join(__dirname, '..', 'scripts/generate-apk-release-manifest.js'), 'utf8');
+        assert.ok(releaseGenerator.includes('certificate_sha256'));
         console.log('APK install/update flow tests passed for Cliente and Oficina.');
     } finally {
         global.fetch = originalFetch;
