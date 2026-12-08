@@ -42,11 +42,11 @@ public class DnaApkInstallerPlugin extends Plugin {
                         return;
                     }
                     File folder = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
-                    String filename = getApp().getAppId().endsWith(".oficina")
+                    String filename = getContext().getPackageName().endsWith(".oficina")
                         ? "dna-auto-oficina.apk" : "dna-auto-cliente.apk";
                     File apk = new File(folder, filename);
                     Uri contentUri = FileProvider.getUriForFile(context,
-                        getApp().getAppId() + ".fileprovider", apk);
+                        getContext().getPackageName() + ".fileprovider", apk);
                     Intent install = new Intent(Intent.ACTION_VIEW);
                     install.setDataAndType(contentUri, "application/vnd.android.package-archive");
                     install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -70,7 +70,7 @@ public class DnaApkInstallerPlugin extends Plugin {
     public void downloadAndInstall(PluginCall call) {
         String url = call.getString("url", "");
         Uri parsed = Uri.parse(url);
-        String expectedName = getApp().getAppId().endsWith(".oficina")
+        String expectedName = getContext().getPackageName().endsWith(".oficina")
             ? "dna-auto-oficina.apk" : "dna-auto-cliente.apk";
         if (!"https".equalsIgnoreCase(parsed.getScheme()) ||
             !parsed.getPath().endsWith("/" + expectedName)) {
@@ -80,7 +80,7 @@ public class DnaApkInstallerPlugin extends Plugin {
         if (android.os.Build.VERSION.SDK_INT >= 26 &&
             !getContext().getPackageManager().canRequestPackageInstalls()) {
             Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                Uri.parse("package:" + getApp().getAppId()));
+                Uri.parse("package:" + getContext().getPackageName()));
             getActivity().startActivity(settings);
             call.reject("Autorize a instalação de aplicativos para o DNA AUTO e toque em atualizar novamente.");
             return;
