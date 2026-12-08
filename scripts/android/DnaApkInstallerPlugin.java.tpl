@@ -78,8 +78,10 @@ public class DnaApkInstallerPlugin extends Plugin {
 
     @PluginMethod
     public void downloadAndInstall(PluginCall call) {
-        String url = call.getString("url", "");
-        String expectedSha = call.getString("sha256", "");
+        String url = call.getString("url");
+        String expectedSha = call.getString("sha256");
+        if (url == null) url = "";
+        if (expectedSha == null) expectedSha = "";
         Uri parsed = Uri.parse(url);
         String expectedName = getContext().getPackageName().endsWith(".oficina")
             ? "dna-auto-oficina.apk" : "dna-auto-cliente.apk";
