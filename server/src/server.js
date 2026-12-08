@@ -59,34 +59,18 @@ const staticHeaders = {
     }
 };
 
-// O acesso direto pelo navegador mantém o download automático do Cliente sem exibir um botão.
+// As páginas Cliente e Oficina nunca iniciam downloads silenciosos.
+ // A instalação é iniciada por ação explícita do usuário na interface.
 for (const appType of ['cliente', 'oficina']) {
-    // Tratar /cliente, /cliente/ e /cliente/index.html da mesma forma.
-    // Sem a barra final no roteamento, /cliente/ caía no express.static e
-    // não executava o disparo automático do APK.
     const pageRoutes = ['/' + appType, '/' + appType + '/', '/' + appType + '/index.html'];
     app.get(pageRoutes, (req, res, next) => {
         res.vary('User-Agent');
         staticHeaders.setHeaders(res);
         const userAgent = req.get('User-Agent') || '';
-        // O APK instalado não deve iniciar outro download dentro do próprio app.
-        if (/\b(?:DNAAutoAPK|DNAOficinaAPK)\//i.test(userAgent)) return next();
-
+        if (/\\b(?:DNAAutoAPK|DNAOficinaAPK)\\//i.test(userAgent)) return next();
         fs.readFile(path.join(PROJECT_ROOT, appType + '.app', 'index.html'), 'utf8', (error, html) => {
             if (error) return next(error);
-            if (!/Android/i.test(userAgent)) return res.type('html').send(html);
-
-            // Navegação direta para um attachment é mais confiável que clicar
-            // programaticamente em um link hidden durante o carregamento da página.
-            const filename = 'dna-auto-' + appType + '.apk';
-            const downloadUrl = '/downloads/' + filename;
-            const autoDownload = '<script>(function(){'
-                + 'if(window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) return;'
-                + 'var startDownload=function(){window.location.assign(' + JSON.stringify(downloadUrl) + ' + "?source=android&v=" + Date.now());};'
-                + 'if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){setTimeout(startDownload,500);},{once:true});}'
-                + 'else{setTimeout(startDownload,500);}'
-                + '})();</script>';
-            res.type('html').send(html.replace('</body>', () => autoDownload + '\n</body>'));
+            return res.type('html').send(html);
         });
     });
 }
@@ -148,26 +132,64 @@ app.get('/api/v1/health', (req, res) => {
     });
 });
 
-// Compatibilidade com versões antigas que ainda consultam a distribuição Android.
-function sendApkVersionResponse(res, appType) {
+// Versões publicadas são lidas do manifesto criado no mesmo workflow que assina os APKs.
+const APK_RELEASE_MANIFEST_URL = 'https://github.com/leopalmeira/DNA-AUTO/releases/download/apk-latest/dna-auto-release.json';
+let apkManifestCache = { expiresAt: 0, value: null };
+async function getApkReleaseManifest() {
+    if (apkManifestCache.value && apkManifestCache.expiresAt > Date.now()) return apkManifestCache.value;
+    const response = await fetch(APK_RELEASE_MANIFEST_URL, { headers: { 'Accept': 'application/json' }, signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error('Manifesto de APK indisponível: HTTP ' + response.status);
+    const manifest = await response.json();
+    if (!manifest || manifest.schema_version !== 1 || !manifest.apps?.cliente || !manifest.apps?.oficina) {
+        throw new Error('Manifesto de APK inválido.');
+    }
+    for (const appType of ['cliente', 'oficina']) {
+        const entry = manifest.apps[appType];
+        if (entry.package_name !== (appType === 'oficina' ? ANDROID_OFICINA_PACKAGE_NAME : ANDROID_PACKAGE_NAME) ||
+            !Number.isSafeInteger(Number(entry.version_code)) || Number(entry.version_code) < 1 ||
+            !/^\\d+\\.\\d+\\.\\d+$/.test(entry.version) ||
+            !/^[a-f0-9]{64}$/i.test(entry.sha256 || '')) {
+            throw new Error('Metadados inválidos para APK ' + appType);
+        }
+    }
+    apkManifestCache = { value: manifest, expiresAt: Date.now() + 60_000 };
+    return manifest;
+}
+
+async function sendApkVersionResponse(res, appType) {
     res.set('Cache-Control', 'no-store');
-    res.json({
-        success: true,
-        app: appType,
-        version: null,
-        version_code: null,
-        min_version_code: null,
-        force_update: false,
-        apk_available: false,
-        apk_url: null,
-        package_name: appType === 'oficina' ? ANDROID_OFICINA_PACKAGE_NAME : ANDROID_PACKAGE_NAME,
-        updated_at: DEPLOYED_AT
-    });
+    try {
+        const manifest = await getApkReleaseManifest();
+        const entry = manifest.apps[appType];
+        return res.json({
+            success: true,
+            app: appType,
+            version: entry.version,
+            version_code: entry.version_code,
+            min_version_code: entry.mandatory ? entry.version_code : null,
+            force_update: entry.mandatory === true,
+            apk_available: true,
+            apk_url: '/downloads/' + entry.apk_name,
+            apk_size: entry.apk_size,
+            sha256: entry.sha256,
+            package_name: entry.package_name,
+            updated_at: manifest.source_commit || DEPLOYED_AT
+        });
+    } catch (error) {
+        console.error('[APK] Não foi possível carregar o manifesto de release:', error.message);
+        return res.status(503).json({
+            success: false, app: appType, version: null, version_code: null,
+            min_version_code: null, force_update: false, apk_available: false,
+            apk_url: null,
+            package_name: appType === 'oficina' ? ANDROID_OFICINA_PACKAGE_NAME : ANDROID_PACKAGE_NAME,
+            error: 'Informações de versão temporariamente indisponíveis.'
+        });
+    }
 }
 
 app.get('/api/v1/app/version', (req, res) => {
     const appType = String(req.query.app || '').trim().toLowerCase() === 'oficina' ? 'oficina' : 'cliente';
-    sendApkVersionResponse(res, appType);
+    return sendApkVersionResponse(res, appType);
 });
 app.get('/api/v1/app/version-oficina', (req, res) => sendApkVersionResponse(res, 'oficina'));
 
