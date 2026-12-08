@@ -214,6 +214,20 @@ jobs:
             done
           fi
 
+      - name: Extrair SHA-256 dos Certificados
+        if: github.ref == 'refs/heads/master' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+        id: cert
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)
+          SHA_CLIENTE=$("$BUILD_TOOLS/apksigner" verify --print-certs dna-auto-cliente.apk | tr -d ':' | grep -Eo '[A-Fa-f0-9]{64}' | head -n1)
+          SHA_OFICINA=$("$BUILD_TOOLS/apksigner" verify --print-certs dna-auto-oficina.apk | tr -d ':' | grep -Eo '[A-Fa-f0-9]{64}' | head -n1)
+          test -n "$SHA_CLIENTE" && test -n "$SHA_OFICINA"
+          echo "SHA256 Cliente: $SHA_CLIENTE"
+          echo "SHA256 Oficina: $SHA_OFICINA"
+          echo "sha256_cliente=$SHA_CLIENTE" >> "$GITHUB_OUTPUT"
+          echo "sha256_oficina=$SHA_OFICINA" >> "$GITHUB_OUTPUT"
+
       - name: Criar manifesto de versões assinadas e obrigatoriedade individual
         if: github.ref == 'refs/heads/master' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
         env:
@@ -223,20 +237,9 @@ jobs:
           OFICINA_CODE: ${{ github.event.inputs.oficina_version_code || '279' }}
           CLIENTE_REQUIRED: ${{ github.event.inputs.cliente_update_required }}
           OFICINA_REQUIRED: ${{ github.event.inputs.oficina_update_required }}
+          CLIENTE_CERT_SHA256: ${{ steps.cert.outputs.sha256_cliente }}
+          OFICINA_CERT_SHA256: ${{ steps.cert.outputs.sha256_oficina }}
         run: node scripts/generate-apk-release-manifest.js
-
-      - name: Extrair SHA-256 dos Certificados
-        if: github.ref == 'refs/heads/master' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
-        id: cert
-        run: |
-          BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)
-          SHA_CLIENTE=$("$BUILD_TOOLS/apksigner" verify --print-certs dna-auto-cliente.apk | awk -F ': ' '/Signer #1 certificate SHA-256 digest/{print $2;exit}')
-          SHA_OFICINA=$("$BUILD_TOOLS/apksigner" verify --print-certs dna-auto-oficina.apk | awk -F ': ' '/Signer #1 certificate SHA-256 digest/{print $2;exit}')
-          test -n "$SHA_CLIENTE" && test -n "$SHA_OFICINA"
-          echo "SHA256 Cliente: $SHA_CLIENTE"
-          echo "SHA256 Oficina: $SHA_OFICINA"
-          echo "sha256_cliente=$SHA_CLIENTE" >> $GITHUB_OUTPUT
-          echo "sha256_oficina=$SHA_OFICINA" >> $GITHUB_OUTPUT
 
       - name: Publicar Artifacts dna-auto-apks
         if: github.ref == 'refs/heads/master' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
