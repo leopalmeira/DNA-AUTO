@@ -60,14 +60,14 @@ const staticHeaders = {
 };
 
 // As páginas Cliente e Oficina nunca iniciam downloads silenciosos.
- // A instalação é iniciada por ação explícita do usuário na interface.
+// A instalação é iniciada por ação explícita do usuário na interface.
 for (const appType of ['cliente', 'oficina']) {
     const pageRoutes = ['/' + appType, '/' + appType + '/', '/' + appType + '/index.html'];
     app.get(pageRoutes, (req, res, next) => {
         res.vary('User-Agent');
         staticHeaders.setHeaders(res);
         const userAgent = req.get('User-Agent') || '';
-        if (/\\b(?:DNAAutoAPK|DNAOficinaAPK)\\//i.test(userAgent)) return next();
+        if (/\b(?:DNAAutoAPK|DNAOficinaAPK)\\//i.test(userAgent)) return next();
         fs.readFile(path.join(PROJECT_ROOT, appType + '.app', 'index.html'), 'utf8', (error, html) => {
             if (error) return next(error);
             return res.type('html').send(html);
@@ -147,7 +147,7 @@ async function getApkReleaseManifest() {
         const entry = manifest.apps[appType];
         if (entry.package_name !== (appType === 'oficina' ? ANDROID_OFICINA_PACKAGE_NAME : ANDROID_PACKAGE_NAME) ||
             !Number.isSafeInteger(Number(entry.version_code)) || Number(entry.version_code) < 1 ||
-            !/^\\d+\\.\\d+\\.\\d+$/.test(entry.version) ||
+            !/^\d+\.\d+\.\d+$/.test(entry.version) ||
             !/^[a-f0-9]{64}$/i.test(entry.sha256 || '')) {
             throw new Error('Metadados inválidos para APK ' + appType);
         }
