@@ -3085,16 +3085,7 @@
                         </div>
                     </div>
 
-                    <!-- Valores cobrados: obrigatórios para vínculo financeiro no cliente -->
-                    <div class="dna-input-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;">
-                        <label class="dna-input-label">Valor da Peça (R$)
-                            <input id="mobile-entry-part-price" type="number" min="0" step="0.01" value="0" placeholder="0,00" class="dna-input-field" />
-                        </label>
-                        <label class="dna-input-label">Mão de Obra (R$)
-                            <input id="mobile-entry-labor-price" type="number" min="0" step="0.01" placeholder="Valor cobrado" class="dna-input-field" />
-                        </label>
-                    </div>
-                    <div style="font-size:11px;color:#94A3B8;">Sem peça: informe apenas a mão de obra. Se houve troca, informe ambos os valores. Foto e NF são opcionais.</div>
+                    <div style="font-size:12px;color:#94A3B8;margin:14px 0;padding:12px;border:1px solid rgba(148,163,184,.25);border-radius:10px;">O valor será preenchido e aprovado exclusivamente pela oficina. O funcionário não tem acesso aos preços.</div>
 
                     <!-- Botão Final de Confirmação -->
                     <button type="button" class="dna-primary-btn-lg green" style="margin-top:16px; height:50px; font-size:14.5px; font-weight:800;" onclick="WorkshopView.handleSubmitServiceFromEntry()">
@@ -3178,19 +3169,14 @@
 
         const sDate = new Date().toISOString().split('T')[0];
         const sMileage = Number(v.current_mileage || v.mileage);
-        const laborText = document.getElementById('mobile-entry-labor-price')?.value.trim() || '';
-        const laborAmount = Number(laborText);
-        const partAmount = Number(document.getElementById('mobile-entry-part-price')?.value || 0);
-        if (!laborText || !Number.isFinite(laborAmount) || laborAmount < 0 ||
-            !Number.isFinite(partAmount) || partAmount < 0 ||
-            (partAmount === 0 && laborAmount === 0) ||
-            !Number.isFinite(sMileage) || sMileage <= 0) {
-            this.showToast('Informe a quilometragem e os valores cobrados da peça e/ou da mão de obra.', 'warning', 6000);
+        if (!Number.isFinite(sMileage) || sMileage <= 0) {
+            this.showToast('A quilometragem real do veículo não está disponível. Atualize o cadastro antes de lançar o serviço.', 'warning', 6000);
             return;
         }
-        const laborCents = Math.round(laborAmount * 100);
-        const partCents = Math.round(partAmount * 100);
-        const parts = partCents > 0 ? [{part_name: serviceTitle, quantity: 1, unit_price_cents: partCents}] : [];
+        if (!this.entryPartPhotoFile) {
+            this.showToast('Fotografe o serviço antes de enviar para a oficina.', 'warning', 6000);
+            return;
+        }
         const formData = new FormData();
         formData.append('vehicle_id', v.id || v.license_plate);
         formData.append('license_plate', v.license_plate || '');
@@ -3200,44 +3186,22 @@
         formData.append('description', description);
         formData.append('service_date', sDate);
         formData.append('mileage', String(sMileage));
-        formData.append('labor_cost_cents', String(laborCents));
-        formData.append('parts_json', JSON.stringify(parts));
-        formData.append('total_cost_cents', String(laborCents + partCents));
         if (this.entryPartPhotoFile) formData.append('photos', this.entryPartPhotoFile);
 
         let savedService;
         try {
             if (typeof API === 'undefined' || !API.registerWorkshopService)
                 throw new Error('API indisponível');
-            savedService = await API.registerWorkshopService(formData);
-            if (!savedService?.success || !savedService.serviceId)
-                throw new Error(savedService?.error || 'Servidor não confirmou a gravação');
+            savedService = await API.registerWorkshopService(formData, '/services/price-queue');
+            if (!savedService?.success || !savedService.serviceId || savedService.status !== 'AWAITING_PRICE')
+                throw new Error(savedService?.error || 'Servidor não confirmou o envio pendente');
         } catch (err) {
             this.showToast('Não foi possível salvar o serviço: ' + err.message +
                 '. Confira a conexão e tente novamente.', 'error', 6500);
             return;
         }
 
-        // Adiciona registro local para exibição em tempo real
-        const newRecord = {
-            id: savedService.serviceId,
-            service_title: serviceTitle,
-            category: serviceCategory,
-            description: description,
-            service_date: sDate,
-            mileage: sMileage,
-            workshop_name: this.officialWorkshopName || 'Auto Center Credenciada',
-            workshop_city: 'Unidade Local',
-            proof_level: 4,
-            proof_status: 'WORKSHOP_PROVEN',
-            total_cost_cents: laborCents + partCents,
-            labor_cost_cents: laborCents,
-            parts_cost_cents: partCents
-        };
-
-        if (!this.selectedMobileVehicleServices) this.selectedMobileVehicleServices = [];
-        this.selectedMobileVehicleServices.unshift(newRecord);
-
+        // O serviço ainda não faz parte do histórico do cliente: aguarda preço e aprovação da oficina.
         // A ativação e o código DNA são definidos exclusivamente pelo servidor.
         this.selectedMobileVehicleHasDna = Boolean(v.dna_code || this.selectedMobileVehicleHasDna);
 
@@ -3252,8 +3216,7 @@
             resultBox.innerHTML = this.renderMobileEntryFullVehicleView(this.selectedMobileVehicle);
         }
 
-        WorkshopView.showToast('Serviço e valores gravados no histórico do veículo. Protocolo: ' +
-            savedService.serviceId, 'success');
+        WorkshopView.showToast('Serviço enviado à oficina e aguardando definição do valor. Protocolo: ' + savedService.serviceId, 'success');
     };
 
     // Busca detalhada ao digitar placa na entrada de veículos
@@ -3296,16 +3259,16 @@
                 id: v.id || ('veh_' + cleanPlate),
                 license_plate: v.license_plate || plate,
                 plate: v.license_plate || plate,
-                brand: v.brand || 'Veículo',
-                model: v.model || 'Modelo Localizado',
-                year: v.manufacture_year || v.model_year || v.year || '2022',
-                color: v.color || 'Prata',
+                brand: v.brand || null,
+                model: v.model || null,
+                year: v.manufacture_year || v.model_year || v.year || null,
+                color: v.color || null,
                 photo_url: v.photo_url || null,
                 dna_code: v.dna_code || dossier.dna_code || null,
-                current_mileage: v.current_mileage || v.mileage || 45000,
-                mileage: v.current_mileage || v.mileage || 45000,
-                owner_name: (dossier.currentOwner && dossier.currentOwner.name) ? dossier.currentOwner.name : (v.owner_name || v.client_name || 'Proprietário Cadastrado'),
-                client_name: (dossier.currentOwner && dossier.currentOwner.name) ? dossier.currentOwner.name : (v.owner_name || v.client_name || 'Proprietário Cadastrado'),
+                current_mileage: Number(v.current_mileage || v.mileage) || null,
+                mileage: Number(v.current_mileage || v.mileage) || null,
+                owner_name: (dossier.currentOwner && dossier.currentOwner.name) ? dossier.currentOwner.name : (v.owner_name || v.client_name || null),
+                client_name: (dossier.currentOwner && dossier.currentOwner.name) ? dossier.currentOwner.name : (v.owner_name || v.client_name || null),
                 fipe_value: dossier.fipe ? ('R$ ' + (dossier.fipe.fipe_price_cents ? (dossier.fipe.fipe_price_cents/100).toLocaleString('pt-BR') : '')) : null
             };
             this.selectedMobileVehicleHasDna = !!dossier.hasDna;
@@ -3318,25 +3281,12 @@
                 this.selectedMobileVehicleHasDna = false;
                 this.selectedMobileVehicleServices = [];
             } else {
-                const newVeh = {
-                    id: 'veh_' + cleanPlate,
-                    license_plate: plate,
-                    plate: plate,
-                    brand: 'Veículo',
-                    model: 'Modelo Identificado',
-                    year: '2022',
-                    color: 'Prata',
-                    current_mileage: 45000,
-                    mileage: 45000,
-                    client_name: 'Cliente da Oficina',
-                    owner_name: 'Cliente da Oficina',
-                    last_service_date: 'Hoje'
-                };
-                if (!this.vehiclesList) this.vehiclesList = [];
-                this.vehiclesList.unshift(newVeh);
-                this.selectedMobileVehicle = newVeh;
+                this.selectedMobileVehicle = null;
                 this.selectedMobileVehicleHasDna = false;
                 this.selectedMobileVehicleServices = [];
+                this.showToast('Veículo não localizado no cadastro oficial. Cadastre o veículo antes de lançar serviços; nenhum dado fictício foi criado.', 'warning', 7000);
+                if (resultBox) resultBox.replaceChildren();
+                return;
             }
         }
 
