@@ -24,14 +24,73 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import android.net.Uri;
+import android.provider.Settings;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-@CapacitorPlugin(name = "DnaMileage")
+@CapacitorPlugin(
+    name = "DnaMileage",
+    permissions = {
+        @Permission(alias = "location", strings = {
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        })
+    }
+)
 public class DnaMileagePlugin extends Plugin {
     private SharedPreferences prefs() {
         return getContext().getSharedPreferences("dna_mileage_native", Context.MODE_PRIVATE);
+    }
+
+    @PluginMethod
+    public void getPermissions(PluginCall call) {
+        boolean fine = ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean background = Build.VERSION.SDK_INT < 29 ||
+            ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean notifications = Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+        JSObject out = new JSObject();
+        out.put("fineLocation", fine);
+        out.put("backgroundLocation", background);
+        out.put("notifications", notifications);
+        out.put("backgroundLocationRequired", Build.VERSION.SDK_INT >= 29);
+        call.resolve(out);
+    }
+
+    @PluginMethod
+    public void requestLocationPermission(PluginCall call) {
+        if (getPermissionState("location") == PermissionState.GRANTED) {
+            call.resolve();
+            return;
+        }
+        requestPermissionForAlias("location", call, "locationPermissionCallback");
+    }
+
+    @PermissionCallback
+    private void locationPermissionCallback(PluginCall call) {
+        if (getPermissionState("location") == PermissionState.GRANTED) {
+            call.resolve();
+        } else {
+            call.reject("A localização precisa não foi autorizada. O monitoramento permanece desligado.");
+        }
+    }
+
+    @PluginMethod
+    public void openAppSettings(PluginCall call) {
+        try {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", getContext().getPackageName(), null));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Não foi possível abrir as permissões do aplicativo.", e);
+        }
     }
 
     @PluginMethod
@@ -44,6 +103,11 @@ public class DnaMileagePlugin extends Plugin {
         }
         if (enabled && ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             call.reject("Autorize a localização precisa nas permissões do Android.");
+            return;
+        }
+        if (enabled && Build.VERSION.SDK_INT >= 29 &&
+            ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            call.reject("Para contar quilômetros com o aplicativo fechado, permita a localização "o tempo todo" nas configurações do Android.");
             return;
         }
         if (enabled && Build.VERSION.SDK_INT >= 33 &&
@@ -235,7 +299,10 @@ public class DnaMileageService extends Service implements LocationListener {
     }
 
     private boolean canAccessLocation() {
-        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean fine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean background = Build.VERSION.SDK_INT < 29 ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        return fine && background;
     }
 
     @Override public void onLocationChanged(Location location) {
