@@ -10117,6 +10117,15 @@ loginScreen.addEventListener('focusin', (event) => {
   }
   document.body.classList.add('login-keyboard-open');
 });
+loginScreen.addEventListener('focusout', () => {
+  setTimeout(() => {
+    const active = document.activeElement;
+    if (!active || !loginScreen.contains(active)) {
+      document.body.classList.remove('login-keyboard-open');
+      loginScreen.style.removeProperty('--login-resting-height');
+    }
+  }, 180);
+});
 if (loginViewport) {
   loginViewport.addEventListener('resize', () => {
     const login = document.getElementById('login');
