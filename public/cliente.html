@@ -6155,29 +6155,30 @@ body.login-keyboard-open #login select:focus {
 #login .login-register-outline{width:100%!important;min-height:52px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:11px!important;border:1.5px solid #079cf4!important;border-radius:18px!important;background:rgba(3,18,36,.72)!important;color:#f3f8ff!important;font-family:'Outfit','Inter',sans-serif!important;font-size:17px!important;font-weight:750!important;box-shadow:inset 0 0 16px rgba(0,136,255,.07)!important}
 #login .login-register-outline svg{width:23px!important;height:23px!important;stroke:#35c8ff!important}
 #login .login-error-alert{margin-bottom:3px!important}
-body.login-keyboard-open #login.screen{height:var(--login-viewport-height,100dvh)!important;min-height:0!important;max-height:var(--login-viewport-height,100dvh)!important;justify-content:flex-start!important;padding:max(4px,env(safe-area-inset-top)) 12px max(4px,env(safe-area-inset-bottom))!important}
-body.login-keyboard-open #login .login-hero-container{flex:0 0 clamp(76px,22dvh,150px)!important;min-height:76px!important;height:auto!important;border-radius:14px!important}
-body.login-keyboard-open #login .login-hero-art{object-fit:cover!important;object-position:center 17%!important}
+/* Ajustes finais para a área útil acima do teclado virtual */
+body.login-keyboard-open #login.screen{height:var(--login-viewport-height,100dvh)!important;min-height:0!important;max-height:var(--login-viewport-height,100dvh)!important;justify-content:flex-start!important;overflow-y:auto!important;padding:4px 10px 6px!important;gap:0!important}
+body.login-keyboard-open #login .login-hero-container{flex:0 0 88px!important;height:88px!important;min-height:88px!important;max-height:88px!important;border-radius:12px!important}
+body.login-keyboard-open #login .login-hero-art{object-fit:cover!important;object-position:center 55%!important}
 body.login-keyboard-open #login .login-back-pill{display:none!important}
-body.login-keyboard-open #login .login-sheet-card{margin:7px auto 8px!important;padding:11px 13px 10px!important;border-radius:19px!important}
-body.login-keyboard-open #login .login-card-heading{font-size:17px!important;gap:9px!important;margin:0 0 9px!important}
-body.login-keyboard-open #login .login-card-heading-icon{width:34px!important;height:34px!important;flex-basis:34px!important}
-body.login-keyboard-open #login .login-card-heading-icon svg{width:20px!important;height:20px!important}
-body.login-keyboard-open #login .login-native-form{gap:7px!important}
-body.login-keyboard-open #login .login-field-box{height:45px!important;border-radius:13px!important}
-body.login-keyboard-open #login .login-field-icon{width:43px!important;flex-basis:43px!important}
-body.login-keyboard-open #login .login-field-icon svg{width:21px!important;height:21px!important}
-body.login-keyboard-open #login .login-field-box input{font-size:15px!important}
-body.login-keyboard-open #login .login-options-row{margin:0 0 2px!important;gap:5px!important}
-body.login-keyboard-open #login .remember-text{font-size:12px!important}
-body.login-keyboard-open #login .custom-checkbox-box{width:18px!important;height:18px!important}
-body.login-keyboard-open #login .forgot-link-btn{font-size:12px!important}
-body.login-keyboard-open #login .login-pill-btn{height:46px!important;font-size:17px!important}
-body.login-keyboard-open #login .login-register-outline{min-height:42px!important;font-size:14px!important;border-radius:14px!important}
-body.login-keyboard-open #login .login-register-outline svg{width:19px!important;height:19px!important}
-body.login-keyboard-open #login .login-error-alert{padding:6px 9px!important;font-size:11px!important}
-@media(max-height:520px){body.login-keyboard-open #login .login-hero-container{flex-basis:58px!important;min-height:58px!important}body.login-keyboard-open #login .login-sheet-card{padding:8px 11px!important;margin:5px auto!important}body.login-keyboard-open #login .login-card-heading{margin-bottom:6px!important}body.login-keyboard-open #login .login-native-form{gap:5px!important}body.login-keyboard-open #login .login-field-box{height:40px!important}body.login-keyboard-open #login .login-options-row{margin:0!important}body.login-keyboard-open #login .login-pill-btn{height:42px!important}body.login-keyboard-open #login .login-register-outline{min-height:38px!important}}
-@media(max-width:360px){#login .login-sheet-card{padding-left:12px!important;padding-right:12px!important}#login .login-card-heading{font-size:20px!important}#login .login-field-icon{width:48px!important;flex-basis:48px!important}}
+body.login-keyboard-open #login .login-sheet-card{flex:0 0 auto!important;margin:6px auto!important;padding:8px 11px!important;border-radius:17px!important}
+body.login-keyboard-open #login .login-card-heading{font-size:16px!important;gap:8px!important;margin:0 0 7px!important}
+body.login-keyboard-open #login .login-card-heading-icon{width:30px!important;height:30px!important;flex-basis:30px!important}
+body.login-keyboard-open #login .login-card-heading-icon svg{width:18px!important;height:18px!important}
+body.login-keyboard-open #login .login-native-form{gap:6px!important}
+body.login-keyboard-open #login .login-error-alert{padding:5px 8px!important;font-size:11px!important;margin:0!important}
+body.login-keyboard-open #login .login-field-box{height:41px!important;min-height:41px!important;border-radius:12px!important}
+body.login-keyboard-open #login .login-field-icon{width:39px!important;flex-basis:39px!important}
+body.login-keyboard-open #login .login-field-icon svg{width:19px!important;height:19px!important}
+body.login-keyboard-open #login .login-field-box input{font-size:14px!important;padding:0 10px!important}
+body.login-keyboard-open #login .login-eye-btn{padding:0 10px!important}
+body.login-keyboard-open #login .login-options-row{margin:0!important;gap:5px!important;min-height:23px!important}
+body.login-keyboard-open #login .remember-text{font-size:11px!important}
+body.login-keyboard-open #login .custom-checkbox-box{width:17px!important;height:17px!important}
+body.login-keyboard-open #login .forgot-link-btn{font-size:11px!important;white-space:nowrap!important}
+body.login-keyboard-open #login .login-pill-btn{height:42px!important;min-height:42px!important;font-size:16px!important}
+body.login-keyboard-open #login .login-register-outline{min-height:38px!important;height:38px!important;font-size:13px!important;border-radius:12px!important}
+body.login-keyboard-open #login .login-register-outline svg{width:18px!important;height:18px!important}
+@media(max-height:430px){body.login-keyboard-open #login .login-hero-container{flex-basis:58px!important;height:58px!important;min-height:58px!important;max-height:58px!important}body.login-keyboard-open #login .login-sheet-card{margin:4px auto!important;padding:6px 9px!important}body.login-keyboard-open #login .login-card-heading{margin-bottom:4px!important}body.login-keyboard-open #login .login-native-form{gap:4px!important}body.login-keyboard-open #login .login-field-box{height:36px!important;min-height:36px!important}body.login-keyboard-open #login .login-pill-btn{height:36px!important;min-height:36px!important}body.login-keyboard-open #login .login-register-outline{height:34px!important;min-height:34px!important}}
 </style>
 </head><body><main class="app"><section class="screen splash active" id="splash">
   <div class="splash-wrapper">
@@ -10244,51 +10245,52 @@ document.addEventListener('DOMContentLoaded', () => {
 const loginViewport = window.visualViewport;
 const getLoginScreen = () => document.getElementById('login');
 const loginFieldsSelector = '#login input, #login textarea, #login select';
+let loginRestingViewportHeight = Math.max(window.innerHeight, document.documentElement.clientHeight);
 
-document.addEventListener('focusin', (event) => {
-  const login = getLoginScreen();
-  if (!login || !login.contains(event.target) || !event.target.matches('input, textarea, select')) return;
-  if (!login.style.getPropertyValue('--login-resting-height')) login.style.setProperty('--login-resting-height', `${login.clientHeight}px`);
-  document.body.classList.add('login-keyboard-open');
-  requestAnimationFrame(() => {
-    const activeField = document.activeElement;
-    if (!activeField || !activeField.matches(loginFieldsSelector)) return;
-    const rect = activeField.getBoundingClientRect();
-    const visibleBottom = loginViewport ? loginViewport.offsetTop + loginViewport.height : window.innerHeight;
-    if (rect.bottom > visibleBottom - 12 || rect.top < 6) { try { activeField.scrollIntoView({block:'nearest'}); } catch (_) {} }
-  });
-});
-document.addEventListener('focusout', () => {
-  setTimeout(() => {
-    const login = getLoginScreen(), active = document.activeElement;
-    if (login && (!active || !login.contains(active))) {
-      document.body.classList.remove('login-keyboard-open');
-      login.style.removeProperty('--login-resting-height');
-    }
-  },180);
-});
 const syncLoginViewport = () => {
   const login = getLoginScreen();
   if (!login || !login.classList.contains('active')) {
-    if (login) login.style.removeProperty('--login-viewport-height');
     document.body.classList.remove('login-keyboard-open');
+    if (login) login.style.removeProperty('--login-viewport-height');
     return;
   }
   const viewportHeight = loginViewport ? loginViewport.height : window.innerHeight;
-  login.style.setProperty('--login-viewport-height', `${Math.round(viewportHeight)}px`);
-  const active = document.activeElement;
-  const field = active && active.matches && active.matches(loginFieldsSelector);
-  const restingHeight = parseFloat(login.style.getPropertyValue('--login-resting-height')) || window.innerHeight;
-  const keyboardVisible = viewportHeight < restingHeight - 110;
-  document.body.classList.toggle('login-keyboard-open', Boolean(field && keyboardVisible));
-  if (field && keyboardVisible) {
-    const rect = active.getBoundingClientRect(), visibleBottom = (loginViewport ? loginViewport.offsetTop : 0) + viewportHeight;
-    if (rect.bottom > visibleBottom - 14 || rect.top < 5) { try { active.scrollIntoView({block:'nearest'}); } catch (_) {} }
+  const focusedField = document.activeElement && document.activeElement.matches &&
+    document.activeElement.matches(loginFieldsSelector);
+  if (!focusedField && viewportHeight > loginRestingViewportHeight - 80) {
+    loginRestingViewportHeight = Math.max(window.innerHeight, document.documentElement.clientHeight, viewportHeight);
   }
+  const keyboardVisible = Boolean(focusedField && viewportHeight < loginRestingViewportHeight - 110);
+  document.body.classList.toggle('login-keyboard-open', keyboardVisible);
+  login.style.setProperty('--login-viewport-height', `${Math.round(viewportHeight)}px`);
+  if (keyboardVisible) requestAnimationFrame(() => {
+    const field = document.activeElement;
+    if (!field || !field.matches(loginFieldsSelector)) return;
+    const rect = field.getBoundingClientRect();
+    const viewportTop = loginViewport ? loginViewport.offsetTop : 0;
+    const viewportBottom = viewportTop + viewportHeight;
+    if (rect.bottom > viewportBottom - 10 || rect.top < viewportTop + 4) {
+      try { field.scrollIntoView({behavior:'auto',block:'nearest'}); } catch (_) {}
+    }
+  });
 };
+document.addEventListener('focusin', event => {
+  if (!event.target.matches || !event.target.matches(loginFieldsSelector)) return;
+  const login = getLoginScreen();
+  if (login && login.contains(event.target)) syncLoginViewport();
+});
+document.addEventListener('focusout', event => {
+  const login = getLoginScreen();
+  if (!login || !login.contains(event.target)) return;
+  setTimeout(() => {
+    const active = document.activeElement;
+    if (!active || !login.contains(active) || !active.matches(loginFieldsSelector)) syncLoginViewport();
+  },180);
+});
 if(loginViewport){loginViewport.addEventListener('resize',syncLoginViewport);loginViewport.addEventListener('scroll',syncLoginViewport);}
 window.addEventListener('resize',syncLoginViewport);
 window.addEventListener('orientationchange',()=>setTimeout(syncLoginViewport,250));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(syncLoginViewport,100);});
 
 // Gerenciamento de teclado virtual nos demais formulários do Cliente
 document.addEventListener('focusin', (e) => {
