@@ -3,10 +3,18 @@ const PwaInstall = {
     deferredPrompt: null,
     isInstalled: false,
     hasAutoPrompted: false,
+    isUpdateAvailable: false,
+    apkUrl: null,
+    latestVersion: null,
+    apkSha256: null,
 
     init() {
         // Detecta se já está rodando como aplicativo instalado
         this.checkIfInstalled();
+        if (/Android/i.test(navigator.userAgent) && !this.isInstalled) {
+            setTimeout(() => this.promptInstallIfEligible(), 1200);
+        }
+        if (this.isNativeAndroid()) this.checkForUpdates();
 
         // Registra Service Worker
         this.registerServiceWorker();
@@ -14,6 +22,7 @@ const PwaInstall = {
         // Escuta evento nativo de instalação do navegador
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
+            if (/Android/i.test(navigator.userAgent)) return;
             this.deferredPrompt = e;
             window.deferredPwaPrompt = e;
             console.log('📲 [PWA] Evento beforeinstallprompt capturado com sucesso.');
@@ -39,8 +48,35 @@ const PwaInstall = {
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
                              window.navigator.standalone === true ||
                              document.referrer.includes('android-app://');
-        this.isInstalled = isStandalone;
-        return isStandalone;
+        const isNative = /\b(?:DNAAutoAPK|DNAOficinaAPK)\//i.test(navigator.userAgent);
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        this.isInstalled = isAndroid ? isNative : isStandalone;
+        return this.isInstalled;
+    },
+
+    isNativeAndroid() {
+        return /\b(?:DNAAutoAPK|DNAOficinaAPK)\//i.test(navigator.userAgent) &&
+            !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DnaApkInstaller);
+    },
+
+    async checkForUpdates() {
+        const appType = /DNAOficinaAPK\//i.test(navigator.userAgent) || location.pathname.startsWith('/oficina') ? 'oficina' : 'cliente';
+        const currentCode = Number(new URLSearchParams(location.search).get('apk_code') || 0);
+        try {
+            const response = await fetch('/api/v1/app/version' + (appType === 'oficina' ? '?app=oficina' : ''), { cache: 'no-store' });
+            if (!response.ok) return;
+            const release = await response.json();
+            if (!release.success || !release.apk_available || !release.apk_url) return;
+            if (Number(release.version_code) > currentCode) {
+                this.isUpdateAvailable = true;
+                this.apkUrl = release.apk_url;
+                this.latestVersion = release.version;
+                this.apkSha256 = release.sha256;
+                this.renderPlayStoreModal();
+            }
+        } catch (error) {
+            console.warn('[APK] Não foi possível verificar atualizações:', error);
+        }
     },
 
     registerServiceWorker() {
@@ -97,6 +133,25 @@ const PwaInstall = {
 
     // Executa a instalação via clique do usuário no botão oficial
     async installNow() {
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        if (this.isNativeAndroid()) {
+            const appType = /DNAOficinaAPK\//i.test(navigator.userAgent) || location.pathname.startsWith('/oficina') ? 'oficina' : 'cliente';
+            const url = new URL(this.apkUrl || '/downloads/dna-auto-' + appType + '.apk', location.origin).href;
+            try {
+                await window.Capacitor.Plugins.DnaApkInstaller.downloadAndInstall({ url, sha256: this.apkSha256 });
+                this.closeInstallModal();
+                alert('Download iniciado. Ao terminar, confirme a instalação na tela do Android.');
+            } catch (error) {
+                alert(error && error.message ? error.message : 'Autorize a instalação de aplicativos para o DNA AUTO nas configurações do Android e tente novamente.');
+            }
+            return;
+        }
+        if (isAndroid) {
+            const appType = location.pathname.startsWith('/oficina') ? 'oficina' : 'cliente';
+            location.href = this.apkUrl || '/downloads/dna-auto-' + appType + '.apk';
+            return;
+        }
         if (this.deferredPrompt) {
             try {
                 this.deferredPrompt.prompt();
@@ -109,15 +164,10 @@ const PwaInstall = {
             } catch (err) {
                 console.error('Erro ao acionar prompt PWA:', err);
             }
+        } else if (isIOS) {
+            alert('📱 Para instalar no iPhone / iPad:\n1. Toque em Compartilhar no Safari.\n2. Escolha "Adicionar à Tela de Início".\n3. Confirme em "Adicionar".');
         } else {
-            // Guia dinâmico de acordo com a plataforma
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            if (isIOS) {
-                alert('📱 Para instalar no iPhone / iPad:\n1. Toque no botão de Compartilhar (ícone com quadrado e seta para cima ⎋)\n2. Role para baixo e selecione "Adicionar à Tela de Início" ➕');
-            } else {
-                // No Chrome / Edge desktop ou Android
-                alert('📲 Para instalar no computador ou celular:\nClique no ícone de instalação (+) na barra de endereço do navegador ou no menu do navegador (⋮) > "Instalar DNA AUTO".');
-            }
+            alert('Abra o menu do navegador e escolha "Instalar DNA AUTO".');
         }
     },
 
@@ -197,7 +247,7 @@ const PwaInstall = {
                 <div class="dna-pwa-actions-block">
                     <button class="dna-pwa-install-btn" onclick="PwaInstall.installNow()">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        <span>INSTALAR NA ÁREA DE TRABALHO</span>
+                        <span>${this.isUpdateAvailable ? "ATUALIZAR APLICATIVO" : (/Android/i.test(navigator.userAgent) ? "BAIXAR APLICATIVO ANDROID" : "INSTALAR NA ÁREA DE TRABALHO")}</span>
                     </button>
                     <button class="dna-pwa-skip-btn" onclick="PwaInstall.closeInstallModal()">
                         Continuar navegando pela web

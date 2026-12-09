@@ -107,7 +107,7 @@ public class DnaMileagePlugin extends Plugin {
         }
         if (enabled && Build.VERSION.SDK_INT >= 29 &&
             ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            call.reject("Para contar quilômetros com o aplicativo fechado, permita a localização \"o tempo todo\" nas configurações do Android.");
+            call.reject("Para contar quilômetros com o aplicativo fechado, permita a localização \\"o tempo todo\\" nas configurações do Android.");
             return;
         }
         if (enabled && Build.VERSION.SDK_INT >= 33 &&
