@@ -6003,6 +6003,86 @@ nav[aria-label="Navegação principal"] button {
 }
 
 </style><link rel="stylesheet" href="/css/maintenance-readonly.css?v=1"/><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style id="dna-login-keyboard-polish">
+/* Login com teclado: painel compacto, consistente e sem deslocamento brusco */
+body.login-keyboard-open #login.screen {
+  height: var(--login-viewport-height, 100dvh) !important;
+  min-height: 0 !important;
+  max-height: var(--login-viewport-height, 100dvh) !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0 !important;
+  padding: max(8px, env(safe-area-inset-top)) 14px max(8px, env(safe-area-inset-bottom)) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+body.login-keyboard-open #login .login-hero-container {
+  position: absolute !important;
+  inset: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 56px !important;
+  height: 56px !important;
+  flex: 0 0 56px !important;
+  background: #0c192d !important;
+}
+body.login-keyboard-open #login .login-hero-art {
+  opacity: 0 !important;
+}
+body.login-keyboard-open #login .login-hero-container::after {
+  content: "DNA AUTO";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #e8f3ff;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  background: #0c192d;
+}
+body.login-keyboard-open #login .login-back-pill { display: none !important; }
+body.login-keyboard-open #login .login-sheet-card {
+  position: relative !important;
+  z-index: 2 !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 62px auto 0 !important;
+  padding: 16px clamp(14px, 4vw, 22px) 14px !important;
+  border: 1px solid #2d4664 !important;
+  border-radius: 22px !important;
+  background: linear-gradient(155deg, #142943 0%, #0c192d 100%) !important;
+  box-shadow: 0 12px 30px #02081455 !important;
+}
+body.login-keyboard-open #login .login-heading {
+  margin: 0 0 12px !important;
+  font-size: 19px !important;
+  line-height: 1.2 !important;
+}
+body.login-keyboard-open #login .login-native-form { gap: 9px !important; }
+body.login-keyboard-open #login .login-field-box { height: 50px !important; }
+body.login-keyboard-open #login .login-options-row {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+body.login-keyboard-open #login .login-pill-btn {
+  min-height: 52px !important;
+  margin-top: 2px !important;
+}
+body.login-keyboard-open #login .login-signup-line { margin-top: 9px !important; }
+@media (max-height: 560px) {
+  body.login-keyboard-open #login .login-sheet-card {
+    margin-top: 58px !important;
+    padding-top: 11px !important;
+    padding-bottom: 10px !important;
+  }
+  body.login-keyboard-open #login .login-heading { margin-bottom: 8px !important; }
+  body.login-keyboard-open #login .login-field-box { height: 44px !important; }
+  body.login-keyboard-open #login .login-native-form { gap: 7px !important; }
+  body.login-keyboard-open #login .login-signup-line { display: none !important; }
+}
+</style>
 </head><body><main class="app"><section class="screen splash active" id="splash">
   <div class="splash-wrapper">
     <img class="splash-bg" src="/img/splash-clean-bg.png" alt="DNA Auto Splash">
@@ -10074,9 +10154,8 @@ document.addEventListener('focusin', (event) => {
     login.style.setProperty('--login-resting-height', `${login.clientHeight}px`);
   }
   document.body.classList.add('login-keyboard-open');
-  requestAnimationFrame(() => {
-    try { event.target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {}
-  });
+  // Não centralizar o input com scrollIntoView: isso arrasta o formulário
+  // e produz a sensação de layout quebrado quando o teclado aparece.
 });
 
 document.addEventListener('focusout', () => {
@@ -10106,9 +10185,11 @@ if (loginViewport) {
       login.style.removeProperty('--login-resting-height');
       document.body.classList.remove('login-keyboard-open');
     } else if (field) {
-      requestAnimationFrame(() => {
-        try { field.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {}
-      });
+      const rect = field.getBoundingClientRect();
+      const bottom = loginViewport.offsetTop + loginViewport.height;
+      if (rect.bottom > bottom - 16 || rect.top < 8) {
+        try { field.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      }
     }
   };
   loginViewport.addEventListener('resize', syncLoginViewport);
