@@ -10269,7 +10269,11 @@ document.addEventListener('focusout', () => {
 });
 const syncLoginViewport = () => {
   const login = getLoginScreen();
-  if (!login || !login.classList.contains('active')) return;
+  if (!login || !login.classList.contains('active')) {
+    if (login) login.style.removeProperty('--login-viewport-height');
+    document.body.classList.remove('login-keyboard-open');
+    return;
+  }
   const viewportHeight = loginViewport ? loginViewport.height : window.innerHeight;
   login.style.setProperty('--login-viewport-height', `${Math.round(viewportHeight)}px`);
   const active = document.activeElement;
