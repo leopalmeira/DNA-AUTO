@@ -10289,7 +10289,12 @@ document.addEventListener('focusout', event => {
 });
 if(loginViewport){loginViewport.addEventListener('resize',syncLoginViewport);loginViewport.addEventListener('scroll',syncLoginViewport);}
 window.addEventListener('resize',syncLoginViewport);
-window.addEventListener('orientationchange',()=>setTimeout(syncLoginViewport,250));
+window.addEventListener('orientationchange', () => setTimeout(() => {
+  if (!document.activeElement || !document.activeElement.matches || !document.activeElement.matches(loginFieldsSelector)) {
+    loginRestingViewportHeight = Math.max(window.innerHeight, document.documentElement.clientHeight, loginViewport ? loginViewport.height : 0);
+  }
+  syncLoginViewport();
+}, 250));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(syncLoginViewport,100);});
 
 // Gerenciamento de teclado virtual nos demais formulários do Cliente
